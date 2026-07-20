@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EDU TECH — Chat</title>
+    <!-- Favicon -->
+    <link
+      rel="shortcut icon"
+      href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMyeFv0Cbip5x5AnKij8IcRkHdEe530IQTdmL8oJczlA&s=10"
+    />
+    <link
+      rel="icon"
+      href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMyeFv0Cbip5x5AnKij8IcRkHdEe530IQTdmL8oJczlA&s=10"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Marked.js — markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <!-- highlight.js — code syntax highlighting -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <button class="new-chat-btn" id="btn-new-chat">
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+            New chat
+          </button>
+        </div>
+
+        <div class="sidebar-section-label">Recent</div>
+        <nav class="chat-history" id="chat-history"></nav>
+
+        <div class="sidebar-bottom">
+          <div class="model-selector" id="model-selector-wrap">
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"
+              />
+            </svg>
+            <select id="model-select">
+              <option value="openai">OpenAI GPT-4o</option>
+            </select>
+          </div>
+
+          <div class="sidebar-user">
+            <img
+              src="https://img.magnific.com/free-vector/sci-fi-artificial-intelligence-tech-concept-background-design_1017-50175.jpg?semt=ais_hybrid&w=740&q=80"
+              alt="EDU TECH"
+              style="
+                height: 40px;
+                width: 40px;
+                border-radius: 6px;
+                object-fit: cover;
+              "
+            />
+            <div class="user-info">
+              <span class="username">EDU TECH User</span>
+              <button class="logout-btn" id="btn-logout" title="Logout">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Mobile sidebar overlay ────────────────────────────────────── -->
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+      <!-- ── Main content ───────────────────────────────────────────────── -->
+      <main class="main" id="main">
+        <!-- Top bar -->
+        <header class="topbar">
+          <button
+            class="icon-btn sidebar-toggle"
+            id="btn-sidebar-toggle"
+            title="Toggle sidebar"
+          >
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <img
+              src="https://img.magnific.com/free-vector/sci-fi-artificial-intelligence-tech-concept-background-design_1017-50175.jpg?semt=ais_hybrid&w=740&q=80"
+              alt="EDU TECH Logo"
+              style="height: 32px; width: auto; border-radius: 4px"
+            />
+            <span class="topbar-title" id="topbar-title">EDU TECH</span>
+          </div>
+          <button class="icon-btn" id="btn-clear-chat" title="Clear chat">
+            <svg
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v6M14 11v6" />
+              <path d="M9 6V4h6v2" />
+            </svg>
+          </button>
+        </header>
+
+        <!-- Chat area -->
+        <section class="chat-area" id="chat-area">
+          <!-- Welcome screen -->
+          <div class="welcome" id="welcome">
+            <div class="welcome-logo">
+              <svg width="48" height="48" viewBox="0 0 40 40" fill="none">
+                <rect width="40" height="40" rx="12" fill="#10a37f" />
+                <path
+                  d="M20 8c-6.63 0-12 5.37-12 12 0 3.54 1.54 6.73 4 8.94V32l4-2.5c1.27.33 2.61.5 4 .5 6.63 0 12-5.37 12-12S26.63 8 20 8z"
+                  fill="white"
+                  opacity="0.9"
+                />
+                <circle cx="15" cy="20" r="1.8" fill="#10a37f" />
+                <circle cx="20" cy="20" r="1.8" fill="#10a37f" />
+                <circle cx="25" cy="20" r="1.8" fill="#10a37f" />
+              </svg>
+            </div>
+            <h1 class="welcome-title">How can I help you today?</h1>
+            <p class="welcome-sub">
+              EDU TECH AI · Powered by Pollinations AI · Free · No login · No
+              API key
+            </p>
+            <div class="suggestions" id="suggestions">
+              <button
+                class="suggestion-card"
+                data-prompt="Explain quantum computing in simple terms"
+              >
+                <span class="sug-icon">🔬</span>
+                <span>Explain quantum computing in simple terms</span>
+              </button>
+              <button
+                class="suggestion-card"
+                data-prompt="Write a Python function to reverse a linked list"
+              >
+                <span class="sug-icon">💻</span>
+                <span>Write a Python function to reverse a linked list</span>
+              </button>
+              <button
+                class="suggestion-card"
+                data-prompt="What are the best practices for REST API design?"
+              >
+                <span class="sug-icon">🌐</span>
+                <span>Best practices for REST API design</span>
+              </button>
+              <button
+                class="suggestion-card"
+                data-prompt="Write a short poem about artificial intelligence"
+              >
+                <span class="sug-icon">✨</span>
+                <span>Write a poem about artificial intelligence</span>
+              </button>
+              <button
+                class="suggestion-card"
+                data-prompt="How does the human brain process memory?"
+              >
+                <span class="sug-icon">🧠</span>
+                <span>How does the brain process memory?</span>
+              </button>
+              <button
+                class="suggestion-card"
+                data-prompt="Give me a 7-day workout plan for beginners"
+              >
+                <span class="sug-icon">💪</span>
+                <span>7-day workout plan for beginners</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="messages" id="messages"></div>
+        </section>
+
+        <!-- Input bar -->
+        <footer class="input-bar-wrap">
+          <div class="input-bar" id="input-bar">
+            <textarea
+              id="user-input"
+              class="user-input"
+              placeholder="Message EDU TECH AI…"
+              rows="1"
+              maxlength="32000"
+            ></textarea>
+            <div class="input-actions">
+              <input
+                type="file"
+                id="file-input"
+                accept=".txt,.pdf,.doc,.docx,.json,.csv,.jpg,.png,.gif"
+                style="display: none"
+              />
+              <button
+                class="action-btn"
+                id="btn-file-upload"
+                title="Upload file"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </button>
+              <button
+                class="action-btn"
+                id="btn-generate-image"
+                title="Generate image"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+              </button>
+              <button class="send-btn" id="btn-send" disabled>
+                <svg
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div class="auth-modal" id="auth-modal">
+      <div class="auth-container">
+        <div class="auth-header">
+          <h2 id="auth-title">Welcome to EDU TECH</h2>
+          <p id="auth-subtitle">Sign in to continue</p>
+        </div>
+        
+        <form id="auth-form" class="auth-form">
+          <div class="form-group" id="username-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autocomplete="username">
+          </div>
+          
+          <div class="form-group" id="email-group" style="display: none;">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email">
+          </div>
+          
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
+          </div>
+          
+          <button type="submit" class="auth-btn" id="auth-submit">Sign In</button>
+        </form>
+        
+        <div class="auth-switch">
+          <span id="auth-switch-text">Don't have an account?</span>
+          <button id="auth-switch-btn" class="auth-link">Sign Up</button>
+        </div>
+        
+        <div class="auth-error" id="auth-error"></div>
+      </div>
+    </div>
+
+    <!-- No API key required — powered by Pollinations AI -->
+
+    <script src="app.js"></script>
+  </body>
+</html>
